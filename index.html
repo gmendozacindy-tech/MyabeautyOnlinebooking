@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://osatkpxscpjmhefwxldj.supabase.co; connect-src https://osatkpxscpjmhefwxldj.supabase.co wss://osatkpxscpjmhefwxldj.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Réserver · Mya Beauty</title>
@@ -118,6 +120,7 @@ function render(anim){
         <div class="two"><div><label for="p">Téléphone</label><input class="in" id="p" name="phone" type="tel" autocomplete="tel" required value="${esc(cur.phone||'')}"></div>
         <div><label for="i">Instagram (optionnel)</label><input class="in" id="i" name="ig" autocapitalize="none" placeholder="@" value="${esc(cur.ig||'')}"></div></div>
         <label for="e">Courriel (optionnel)</label><input class="in" id="e" name="email" type="email" autocomplete="email" value="${esc(cur.email||'')}">
+        <input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <label for="no">Note (optionnel)</label><textarea class="in" id="no" name="notes" placeholder="Allergies, style souhaité…">${esc(cur.notes||'')}</textarea>
         <p class="err" id="err" hidden></p></form></section>`}
   }
@@ -145,7 +148,7 @@ $('#go').onclick=async()=>{
   const sv=A.services.find(s=>s.id===cur.service),btn=$('#go'),err=$('#err');if(!sv||!cur.time)return;
   btn.disabled=true;btn.textContent='Un instant…';if(err)err.hidden=true;
   try{
-    const r=await rpc('book_online',{p:{service:cur.service,date:cur.date,start:cur.time,name:cur.name,phone:cur.phone,email:cur.email||'',ig:cur.ig||'',notes:cur.notes||''}});
+    const r=await rpc('book_online',{p:{service:cur.service,date:cur.date,start:cur.time,name:cur.name,phone:cur.phone,email:cur.email||'',ig:cur.ig||'',notes:cur.notes||'',hp:($('#hp')||{}).value||''}});
     done(r,sv);
   }catch(x){const k=Object.keys(ERR).find(k=>String(x.message).includes(k));
     if(k==='slot_taken'||k==='not_available'||k==='too_soon'){await load().catch(()=>{});cur.time=null;render('time')}
